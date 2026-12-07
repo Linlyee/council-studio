@@ -1,0 +1,342 @@
+/* ==================== Stage V4 · 桌面液态玻璃悬浮交互与黑曜石精密光学动效 (60fps GPU 合成层) ==================== */
+
+/* 1. L3 液态磨砂玻璃材质（悬浮聊窗、光学弹卡、工具 Dock 共享） */
+.optical-liquid-glass {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.55),
+    0 20px 50px -14px rgba(15, 23, 42, 0.16),
+    0 6px 18px -6px rgba(15, 23, 42, 0.08);
+}
+
+.optical-liquid-glass[data-dragging='true'] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 28px 64px -12px rgba(15, 23, 42, 0.22),
+    0 10px 26px -6px rgba(37, 99, 235, 0.12);
+}
+
+/* 2. 液态玻璃 Dock 底座与滑动光学透镜焦点 */
+.optical-dock-tray {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
+    0 14px 36px -10px rgba(15, 23, 42, 0.16),
+    0 3px 10px -3px rgba(15, 23, 42, 0.07);
+}
+
+.optical-dock-lens {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(224, 242, 254, 0.42) 100%
+  );
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 4px rgba(14, 165, 233, 0.1),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1.24, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1.24, 0.36, 1),
+    opacity 180ms ease;
+  will-change: transform, width, opacity;
+}
+
+/* 3. 黑曜石暗色光学舱（⌘K 命令面板 & ? 快捷键 HUD） */
+.optical-obsidian-panel {
+  position: relative;
+  background: rgba(11, 14, 20, 0.92);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 30px 72px -12px rgba(2, 6, 23, 0.64),
+    0 12px 28px -8px rgba(2, 6, 23, 0.45);
+}
+
+/* 严格 15% 周长冷白 -> 冰蓝 #38BDF8 1px 发丝高光弧（绝无全圈廉价霓虹） */
+.optical-specular-arc {
+  pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--optical-arc-angle, 215deg),
+    transparent 0deg,
+    transparent 304deg,
+    rgba(56, 189, 248, 0.46) 334deg,
+    rgba(248, 250, 252, 0.94) 349deg,
+    rgba(56, 189, 248, 0.52) 356deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* 22px 黑曜石呼吸微点阵（仅在指针 110px 范围内微亮） */
+.optical-obsidian-dots {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: radial-gradient(rgba(226, 232, 240, 0.24) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(
+    130px circle at var(--optical-mx, 50%) var(--optical-my, 20%),
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.2) 55%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    130px circle at var(--optical-mx, 50%) var(--optical-my, 20%),
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.2) 55%,
+    transparent 100%
+  );
+}
+
+/* 4. 立体机械键帽（暗黑 / 亮色双态） */
+.optical-keycap-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #e2e8f0;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1.5px 0 rgba(2, 6, 23, 0.85);
+}
+
+.optical-keycap-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: #475569;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 0 rgba(15, 23, 42, 0.08);
+}
+
+/* 5. 浮窗与弹出微交互弹簧入场（绝不从 scale 0 启动） */
+@keyframes opticalPopoverEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.optical-popover-in {
+  animation: opticalPopoverEnter 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes opticalModalEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.optical-modal-in {
+  animation: opticalModalEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes opticalWheelExpand {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+.optical-wheel-in {
+  animation: opticalWheelExpand 220ms cubic-bezier(0.22, 1.22, 0.36, 1) both;
+}
+
+/* V5 平滑双向入退场过渡（Reaction 轮盘与命令面板通用） */
+.optical-wheel-transition {
+  transform-origin: center bottom;
+  transition:
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1.18, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.optical-wheel-transition[data-visible='false'] {
+  opacity: 0;
+  transform: translate3d(-50%, 10px, 0) scale(0.88);
+  pointer-events: none;
+}
+
+.optical-wheel-transition[data-visible='true'] {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.optical-backdrop-transition {
+  transition: opacity 165ms ease;
+}
+
+.optical-backdrop-transition[data-visible='false'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.optical-backdrop-transition[data-visible='true'] {
+  opacity: 1;
+}
+
+.optical-modal-transition {
+  transition:
+    opacity 165ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 165ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.optical-modal-transition[data-visible='false'] {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0) scale(0.968);
+}
+
+.optical-modal-transition[data-visible='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* 6. 右侧边缘停靠冰蓝预览框呼吸 */
+@keyframes opticalSnapPreviewPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.996);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.optical-snap-preview {
+  background: rgba(56, 189, 248, 0.08);
+  backdrop-filter: blur(8px);
+  border: 1.5px dashed rgba(14, 165, 233, 0.65);
+  box-shadow:
+    inset 0 0 24px rgba(56, 189, 248, 0.12),
+    0 0 24px rgba(14, 165, 233, 0.16);
+  animation: opticalSnapPreviewPulse 1.3s ease-in-out infinite;
+}
+
+/* 7. 舞台漂浮 Reaction 表情微光粒子 (3.2s 完整生命周期) */
+@keyframes officeReactionFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0) scale(0.76);
+  }
+  14% {
+    opacity: 1;
+    transform: translate3d(-50%, -6px, 0) scale(1.06);
+  }
+  26% {
+    opacity: 1;
+    transform: translate3d(calc(-50% + 2px), -14px, 0) scale(1);
+  }
+  74% {
+    opacity: 0.96;
+    transform: translate3d(calc(-50% - 3px), -34px, 0) scale(0.99);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -52px, 0) scale(0.92);
+  }
+}
+
+.office-reaction-float {
+  animation: officeReactionFloatUp 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* 8. 拖拽自定义任务悬停到 3D 小人身上的冰蓝磁吸接收光环 */
+@keyframes officeDropTargetRing {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(0.96);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateX(-50%) scale(1.1);
+    opacity: 1;
+  }
+}
+
+.office-drop-target-ring {
+  animation: officeDropTargetRing 0.95s ease-in-out infinite;
+}
+
+/* ==================== 无障碍降级支持 ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .optical-dock-lens,
+  .optical-popover-in,
+  .optical-modal-in,
+  .optical-wheel-in,
+  .optical-wheel-transition,
+  .optical-backdrop-transition,
+  .optical-modal-transition,
+  .optical-snap-preview,
+  .office-reaction-float,
+  .office-drop-target-ring {
+    animation: none !important;
+    transition: none !important;
+  }
+}

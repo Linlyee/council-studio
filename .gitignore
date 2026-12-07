@@ -1,0 +1,16 @@
+node_modules/
+client/dist/
+dist/
+data/
+handoffs/
+.env
+.env.local
+.env.*.local
+*.db
+*.db-wal
+*.db-shm
+*.log
+.master.key
+.vite/
+.DS_Store
+Thumbs.db
